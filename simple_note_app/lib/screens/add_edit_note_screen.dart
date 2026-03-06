@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -111,7 +109,7 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
   Future<void> _openHandwriting() async {
     final result = await Navigator.push<String?>(
       context,
-      MaterialPageRoute(builder: (context) => const HandwritingScreen()),
+      MaterialPageRoute(builder: (_) => const HandwritingScreen()),
     );
     if (result != null) setState(() => attachments.add(result));
   }
@@ -136,9 +134,8 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
           attachments: attachments,
         );
 
-        final navigator = Navigator.of(context);
         await _saveNoteJson(note);
-        navigator.pop(note);
+        Navigator.pop(context, note);
         return false;
       },
       child: Scaffold(
@@ -197,8 +194,7 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: attachments.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 8),
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (_, i) {
                       final p = attachments[i];
                       return Stack(

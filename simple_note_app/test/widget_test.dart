@@ -5,10 +5,8 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:simple_note_app/main.dart';
 import 'package:simple_note_app/models/note_adapter.dart';
@@ -20,18 +18,14 @@ void main() {
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
 
-    final tempDir = await Directory.systemTemp.createTemp('hive_test_');
-    Hive.init(tempDir.path);
+    await Hive.initFlutter();
     Hive.registerAdapter(NoteAdapter());
     final box = await Hive.openBox<Note>('notes_test');
 
     await tester.pumpWidget(SimpleNoteApp(box: box));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Smart Note - [Nguyễn Thị Diễm Quỳnh] - [2351160544]'),
-      findsOneWidget,
-    );
+    expect(find.text('My Notes'), findsOneWidget);
 
     await box.clear();
     await box.close();

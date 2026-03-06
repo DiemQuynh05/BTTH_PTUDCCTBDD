@@ -4,9 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import '../config.dart';
 import '../models/note.dart';
 import 'add_edit_note_screen.dart';
 
@@ -19,10 +16,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final GoogleSignIn _googleSignIn = kIsWeb
-      ? GoogleSignIn(clientId: OAuthConfig.webClientId)
-      : GoogleSignIn();
-  GoogleSignInAccount? _currentUser;
   List<Note> notes = [];
   List<Note> filtered = [];
   final searchController = TextEditingController();
@@ -40,15 +33,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _reloadNotesFromBox();
-    _googleSignIn.onCurrentUserChanged.listen((account) {
-      setState(() => _currentUser = account);
-    });
-    _googleSignIn
-        .signInSilently()
-        .then((account) {
-          setState(() => _currentUser = account);
-        })
-        .catchError((_) {});
   }
 
   String formatDate(DateTime date) {
@@ -133,28 +117,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _handleSignIn() async {
-    try {
-      await _googleSignIn.signIn();
-    } catch (e) {
-      debugPrint('Google sign in failed: $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Đăng nhập thất bại')));
-    }
-  }
-
-  Future<void> _handleSignOut() async {
-    try {
-      await _googleSignIn.disconnect();
-      if (!mounted) return;
-      setState(() => _currentUser = null);
-    } catch (e) {
-      debugPrint('Google sign out failed: $e');
-    }
-  }
-
   Future<void> _reloadNotesFromBox() async {
     notes = widget.box.values.cast<Note>().toList();
     setState(() {});
@@ -181,38 +143,6 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text(
           'Smart Note - [Nguyễn Thị Diễm Quỳnh] - [2351160544]',
         ),
-        actions: [
-          if (_currentUser == null)
-            TextButton.icon(
-              onPressed: _handleSignIn,
-              icon: const Icon(Icons.login, color: Colors.white),
-              label: const Text(
-                'Đăng nhập',
-                style: TextStyle(color: Colors.white),
-              ),
-            )
-          else
-            PopupMenuButton<int>(
-              tooltip: _currentUser?.displayName ?? 'Tài khoản',
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: 1, child: Text('Đăng xuất')),
-              ],
-              onSelected: (v) {
-                if (v == 1) _handleSignOut();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: CircleAvatar(
-                  backgroundImage: _currentUser?.photoUrl != null
-                      ? NetworkImage(_currentUser!.photoUrl!)
-                      : null,
-                  child: _currentUser?.photoUrl == null
-                      ? Text((_currentUser?.displayName ?? 'U').substring(0, 1))
-                      : null,
-                ),
-              ),
-            ),
-        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -254,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(
                       Icons.note_add,
                       size: 140,
-                      color: Colors.grey.withAlpha((0.18 * 255).round()),
+                      color: Colors.grey.withOpacity(0.18),
                     ),
                     const SizedBox(height: 18),
                     const Text(
