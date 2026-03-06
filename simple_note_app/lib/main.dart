@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 // removed google_fonts override
 
 import 'screens/home_screen.dart';
@@ -8,6 +9,15 @@ import 'models/note.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase initialization failed: $e');
+    debugPrint(
+      'If you use FlutterFire, run `flutterfire configure` to generate firebase_options.dart or provide options to initializeApp().',
+    );
+  }
+
   await Hive.initFlutter();
 
   // Đăng ký adapter
